@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>顶趣遥测台</title>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <b class="mark">顶趣遥测台</b>
+  <span class="seg" id="page"><button data-p="over" title="0">总览</button><button data-p="race" class="on" title="0">单场</button></span>
+  <div class="grp"><button id="bPrevRace" title="上一场 PgUp">◂</button><select id="selRace" aria-label="场次"></select><button id="bNextRace" title="下一场 PgDn">▸</button></div>
+  <div class="grp"><button id="bPrevLap" title="上一圈 [">◂</button><select id="selLap" aria-label="圈次"></select><button id="bNextLap" title="下一圈 ]">▸</button></div>
+  <span id="topRes"></span>
+  <span id="src" class="src"></span>
+  <span class="fill"></span>
+  <span id="hp" class="hp"></span>
+  <button id="bFollow" title="有新圈就自动切过去 F">跟新圈</button>
+  <button id="bHelp" title="?">按键表</button>
+  <button id="bLang" title="Switch to English" translate="no">EN</button>
+  <span id="clock" class="num"></span>
+</header>
+
+<section id="left">
+  <div class="p" id="pWall">
+    <h2><span>42 场</span><span id="wallSum" class="sub"></span><span class="fill"></span>
+      <span class="seg" id="wallMode"><button data-m="0" class="on">成绩</button><button data-m="1">圈数</button><button data-m="2">飞行分</button></span></h2>
+    <table id="wall"></table>
+  </div>
+  <div class="p" id="pHist">
+    <h2><span>本场各圈到达位置</span><span class="fill"></span><span id="histNote" class="sub"></span></h2>
+    <canvas id="cHist"></canvas>
+  </div>
+  <div class="p" id="pLaps">
+    <h2 class="cols"><span>圈</span><span>落盘</span><span>终环</span><span>计时 s</span><span>结果</span></h2>
+    <div id="laps" class="scroll"></div>
+  </div>
+  <div class="p" id="pLog">
+    <h2><span>运行日志</span><span class="fill"></span><span id="logFile" class="sub"></span></h2>
+    <div id="log" class="scroll"></div>
+  </div>
+</section>
+
+<section id="view" class="p">
+  <h2><span id="viewTitle"></span><span class="fill"></span>
+    <span class="seg" id="camMode"><button data-c="orbit" title="1">环绕</button><button data-c="chase" title="2">尾随</button><button data-c="plan" title="3">俯视</button><button data-c="side" title="4">侧视</button></span>
+    <span class="seg"><button id="bHist" title="H"></button><button id="bGhost" title="G"></button><button id="bOrig" title="O">原图</button><button id="bZ" title="Z">高 ×1</button><button id="bRot" title="R">自转</button></span>
+    <span class="seg"><button id="bZone" title="T　飞过的通道和危险区：近段 / 全程 / 关"></button><button id="bWall" title="B　录像视差还原的障碍物"></button></span></h2>
+  <div id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="viewMsg"></div></div>
+</section>
+
+<section id="right">
+  <div class="p" id="pHud">
+    <h2><span id="hudTitle">机头视角（按记录重画）</span><span class="fill"></span><button id="bCam" title="C　每秒约 3 帧，默认关">实机画面</button></h2>
+    <div id="hudBox"><canvas id="cHud"></canvas><img id="camImg" alt="" hidden><div id="camMsg" hidden></div></div>
+  </div>
+  <div class="p" id="pRead"><h2><span>读数</span><span class="fill"></span><span class="sub">长度单位 R = 圆环外半径</span></h2><div id="read"></div></div>
+  <div class="p" id="pCorr">
+    <h2><span class="seg" id="tabs"><button data-t="sec" title="X">横截面</button><button data-t="corr" title="X">地图订正</button></span><span class="fill"></span><span id="corrNote" class="sub"></span></h2>
+    <canvas id="cSec"></canvas>
+    <canvas id="cCorr"></canvas>
+    <div class="corrh" id="corrHead"><span>段</span><span title="比录像原图偏多少，已扣整体转角">方向 °</span><span title="程序认出方向记错后自动转了多少度（bent），各次相加">自动转</span><span>段长 %</span><span>高差 R</span><span>样本</span><span>撞点</span></div>
+    <div id="corr" class="scroll"></div>
+  </div>
+</section>
+
+<section id="strips" class="p">
+  <h2><button id="bPlay" title="空格">播放</button>
+    <span class="seg" id="spd"><button data-s="0.25">¼</button><button data-s="1">1</button><button data-s="2">2</button><button data-s="4">4</button><button data-s="10">10</button></span>
+    <span id="tNow" class="num"></span><span class="fill"></span><span id="stripNote" class="sub"></span></h2>
+  <canvas id="cStrip"></canvas>
+</section>
+<section id="heat" class="p">
+  <h2><span class="seg" id="lowTabs"><button data-t="curve" title="L">学习曲线</button><button data-t="cmp" title="L">逐段对比</button><button data-t="heat" title="L">损失热图</button><button data-t="why" title="L">失败归类</button><button data-t="sim" title="L">模拟对比</button></span>
+    <span class="seg" id="refSeg"><button data-g="demo">比示范</button><button data-g="best">比最好圈</button></span><span class="fill"></span><span id="lowNote" class="sub"></span><canvas id="cKey" width="150" height="12"></canvas></h2>
+  <canvas id="cCurve"></canvas>
+  <div id="cmp"><canvas id="cCmp"></canvas><div class="side"><div class="cm hd"><span>段</span><span>差 s</span><span>本圈</span><span>对照</span><span title="有手柄震动记录的圈按震动算；更早的圈按速度突降推断，误报多">疑碰</span></div><div id="cmpList" class="scroll"></div></div></div>
+  <canvas id="cHeat"></canvas>
+  <div id="why"><canvas id="cWhy"></canvas><div class="side"><div class="wy hd"><span>段</span><span>类</span><span title="比最近几圈里这一段较快的用时（25% 分位）多花的秒">亏 s</span><span title="撞的那一刻离当时选的线：左右，右为正">左右</span><span title="撞的那一刻离当时选的线：高差">高</span></div><div id="whyList" class="scroll"></div></div></div>
+  <div id="sim" class="scroll"></div>
+</section>
+
+<section id="over">
+  <div class="p" id="pBoard"><h2><span>42 场</span><span id="ovSum"></span><span class="fill"></span><span id="ovNote" class="sub"></span></h2><div class="scroll"><table id="board"></table></div></div>
+  <div id="ovSide">
+    <div class="p"><h2><span>照最近的速度还要多久</span></h2><table id="pace" class="tb"></table><p id="paceNote" class="n"></p></div>
+    <div class="p"><h2><span>处理快慢</span></h2><table id="health" class="tb"></table><p id="healthNote" class="n"></p></div>
+  </div>
+  <div class="p" id="pLine"><h2><span>时间轴</span><span class="sub">柱高 最远到环　绿 达标　橙 飞完　红帽 坠毁或卡住　短竖线 程序启动　点柱子看那一圈</span><span class="fill"></span><span class="seg" id="ovH"><button data-h="3">3 小时</button><button data-h="6" class="on">6</button><button data-h="12">12</button><button data-h="24">24</button></span></h2><canvas id="cLine"></canvas></div>
+</section>
+
+
+<div id="tip" hidden></div>
+<div id="help" hidden><table>
+  <tr><td>空格</td><td>播放 / 暂停</td><td>1 2 3 4</td><td>环绕 / 尾随 / 俯视 / 侧视</td></tr>
+  <tr><td>← →</td><td>退 / 进 1 秒（Shift 0.1 秒）</td><td>H</td><td>显示最近几圈轨迹</td></tr>
+  <tr><td>, .</td><td>上一环 / 下一环</td><td>G</td><td>对照：示范 / 最快完赛圈 / 无</td></tr>
+  <tr><td>[ ]</td><td>上一圈 / 下一圈</td><td>O</td><td>叠加录像原图</td></tr>
+  <tr><td>PgUp PgDn</td><td>上一场 / 下一场</td><td>Z</td><td>高度放大 1 / 2 / 4 倍</td></tr>
+  <tr><td>− =</td><td>放慢 / 加快</td><td>R</td><td>视角自转</td></tr>
+  <tr><td>F</td><td>跟新圈</td><td>C</td><td>实机画面开关</td></tr>
+  <tr><td>T</td><td>通道和危险区：近段 / 全程 / 关</td><td>X</td><td>横截面 / 地图订正</td></tr>
+  <tr><td>B</td><td>障碍物（录像视差还原）</td><td>L</td><td>学习曲线 / 逐段对比 / 损失热图 / 失败归类 / 模拟对比</td></tr>
+  <tr><td>0</td><td>总览</td><td>Esc</td><td>取消选中的段</td></tr>
+  <tr><td>Home</td><td>视角复位</td><td>?</td><td>开关本表</td></tr>
+  <tr><td colspan="4" class="n">左键拖动转视角，右键拖动平移，滚轮缩放，点环跳到飞向它的那一刻。曲线图上拖动可以找时刻，热图点格子跳到那一圈那一段。</td></tr>
+  <tr><td colspan="4" class="n">轨迹以当时的目标环为准挪到学过的地图上，换环时会有小跳。环的朝向按示范线推算。远处的环放大到看得见。</td></tr>
+  <tr><td colspan="4" class="n">学习曲线：白横线是两个断点之间各圈到环的中位数；细竖线是程序重启（两圈的结果写在不同的日志里）；虚竖线是地图大改（环到环的位移中位数一下变了 1 R 以上，平时每圈只动 0.1～0.3 R）。每轮毫秒是两轮处理之间的间隔。疑似碰撞用飞行程序自己的判断，刚撞过之后误报不少。</td></tr>
+  <tr><td colspan="4" class="n">失败归类：每段只看第一次撞的那一刻，离飞这一圈之前那份档案里选的线多远。左右 .45、高 .4 以内算在线上撞（线选错）；否则进这段不到 4 R 算上一段带偏；再往后按左右或高度算没跟住。撞点由整圈平滑后判断，和图上红圈的疑似碰撞不是同一套。</td></tr>
+  <tr><td colspan="4" class="n">通道带的颜色是规划器用的代价表：每前进 1 R 比最好走的那条线多付几秒，按飞过的轨迹推算，不是障碍物实测。灰斜线是没有样本的地方，规划器只按离示范线远近估。处处都碰过的地方，减掉最好走的线后代价也会接近 0，要连着红叉一起看。“照自己飞通的线”的段，离那条线 0.3 R 以外就加代价，飞过没碰的地方也会偏红。</td></tr>
+</table></div>
+<script src="core.js"></script>
+<script src="view3d.js"></script>
+<script src="panels.js"></script>
+<script src="corridor.js"></script>
+<script src="curve.js"></script>
+<script src="overview.js"></script>
+<script src="why.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

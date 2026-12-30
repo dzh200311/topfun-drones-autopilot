@@ -1,0 +1,30 @@
+name: 问题反馈 / Bug report
+description: 程序报错、识别错误或无法继续 / Errors, wrong recognition or a run that cannot continue
+labels: [bug]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: 运行的命令 / Command
+      placeholder: python run.py watson --go
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: 控制台输出 / Console output
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: screen
+    attributes:
+      label: 出错时的画面 / Screen at that moment
+      description: |
+        描述即可，也可以附上 data/menu/ 中的截图。上传前请遮住账号名称。
+        A description is enough. You may attach the screenshot from data/menu/. Hide your account name first.
+  - type: input
+    id: env
+    attributes:
+      label: 环境 / Environment
+      description: Windows 版本、Python 版本、chiaki-ng 版本、游戏语言 / Windows, Python and chiaki-ng versions, game language
